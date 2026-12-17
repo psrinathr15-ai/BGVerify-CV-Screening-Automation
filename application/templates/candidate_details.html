@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Candidate Details</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background-color: #f4f6f9;
+        }
+
+        .container {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            max-width: 700px;
+        }
+
+        h1 {
+            color: #243b55;
+        }
+
+        .detail {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .label {
+            font-weight: bold;
+        }
+
+        button {
+            padding: 10px 15px;
+            background-color: #243b55;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Candidate Details</h1>
+
+        <div class="detail">
+            <span class="label">Candidate ID:</span>
+            {{ candidate.id }}
+        </div>
+
+        <div class="detail">
+            <span class="label">Full Name:</span>
+            {{ candidate.full_name }}
+        </div>
+
+        <div class="detail">
+            <span class="label">Email:</span>
+            {{ candidate.email }}
+        </div>
+
+        <div class="detail">
+            <span class="label">Phone:</span>
+            {{ candidate.phone }}
+        </div>
+
+        <div class="detail">
+            <span class="label">Job Role:</span>
+            {{ candidate.job_role }}
+        </div>
+
+        <div class="detail">
+            <span class="label">Experience:</span>
+            {{ candidate.experience }} years
+        </div>
+
+        <div class="detail">
+            <span class="label">Registration Date:</span>
+            {{ candidate.created_at }}
+        </div>
+
+        <br>
+
+        <a href="/">
+            <button type="button">Back to Dashboard</button>
+        </a>
+
+    </div>
+
+</body>
+
+</html>

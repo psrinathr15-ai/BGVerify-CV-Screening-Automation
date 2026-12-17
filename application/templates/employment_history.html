@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employment Verification History</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background-color: #f4f6f9;
+        }
+
+        h1 {
+            color: #263238;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #263238;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 8px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        button, .link-button {
+            display: inline-block;
+            padding: 9px 14px;
+            background-color: #1976d2;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        button:hover, .link-button:hover {
+            background-color: #125ca1;
+        }
+
+        .actions {
+            margin-top: 20px;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Employment Verification History</h1>
+
+    {% if records %}
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Record ID</th>
+                    <th>Candidate</th>
+                    <th>Company</th>
+                    <th>Job Title</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Verification Status</th>
+                    <th>Update Verification</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in records %}
+
+                    <tr>
+
+                        <td>{{ record["id"] }}</td>
+
+                        <td>
+                            {{ record["full_name"] }}
+                        </td>
+
+                        <td>
+                            {{ record["company_name"] }}
+                        </td>
+
+                        <td>
+                            {{ record["job_title"] }}
+                        </td>
+
+                        <td>
+                            {{ record["employment_start_date"] }}
+                        </td>
+
+                        <td>
+                            {{ record["employment_end_date"] or "Currently Employed" }}
+                        </td>
+
+                        <td>
+                            {{ record["verification_status"] }}
+                        </td>
+
+                        <td>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for(
+                                    'update_employment_verification_status',
+                                    verification_id=record['id']
+                                ) }}"
+                            >
+
+                                <label>Status:</label>
+
+                                <select name="verification_status" required>
+
+                                    {% for status in [
+                                        "Pending",
+                                        "In Progress",
+                                        "Verified",
+                                        "Failed",
+                                        "Requires Review"
+                                    ] %}
+
+                                        <option
+                                            value="{{ status }}"
+                                            {% if record["verification_status"] == status %}
+                                                selected
+                                            {% endif %}
+                                        >
+                                            {{ status }}
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                                <label>Reviewer Comments:</label>
+
+                                <textarea
+                                    name="reviewer_comments"
+                                    rows="3"
+                                    maxlength="1000"
+                                    placeholder="Enter reviewer comments..."
+                                >{{ record["reviewer_comments"] or "" }}</textarea>
+
+                                <button type="submit">
+                                    Update Status
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    {% else %}
+
+        <p class="empty-message">
+            No employment verification records found.
+        </p>
+
+    {% endif %}
+
+    <div class="actions">
+
+        <a href="/" class="link-button">
+            Back to Dashboard
+        </a>
+
+        <a
+            href="/employment-verification"
+            class="link-button"
+        >
+            Add Employment Record
+        </a>
+
+    </div>
+
+</body>
+</html>

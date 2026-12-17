@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Identity Verification History | BGVerify</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+        }
+
+        h1 {
+            color: #243b55;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 25px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1050px;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+            overflow-wrap: anywhere;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: #243b55;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f4f6f9;
+        }
+
+        th:nth-child(1) { width: 11%; }
+        th:nth-child(2) { width: 15%; }
+        th:nth-child(3) { width: 11%; }
+        th:nth-child(4) { width: 10%; }
+        th:nth-child(5) { width: 12%; }
+        th:nth-child(6) { width: 10%; }
+        th:nth-child(7) { width: 13%; }
+        th:nth-child(8) { width: 18%; }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button, .button {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 9px 14px;
+            background-color: #243b55;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button:hover, .button:hover {
+            background-color: #365a7c;
+        }
+
+        .empty {
+            margin-top: 20px;
+            color: #777;
+        }
+
+        .notice {
+            background-color: #fff8e1;
+            padding: 12px;
+            border-left: 4px solid #e0a800;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+
+        .update-form button {
+            width: 100%;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Identity Verification History</h1>
+
+    <p>View and manage candidate identity verification records.</p>
+
+    <div class="notice">
+        Records shown here represent submitted identity details.
+        A status of Verified must only be used after an actual authorized verification.
+    </div>
+
+    {% if records %}
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Candidate</th>
+                        <th>Email</th>
+                        <th>Document Type</th>
+                        <th>Last Four Characters</th>
+                        <th>Name on Document</th>
+                        <th>Status</th>
+                        <th>Reviewer Comments</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in records %}
+
+                        <tr>
+
+                            <td>{{ record.full_name }}</td>
+
+                            <td>{{ record.email }}</td>
+
+                            <td>{{ record.document_type }}</td>
+
+                            <td>{{ record.document_last_four }}</td>
+
+                            <td>{{ record.name_on_document }}</td>
+
+                            <td>{{ record.verification_status }}</td>
+
+                            <td>
+                                {{ record.reviewer_comments or "No comments" }}
+                            </td>
+
+                            <td>
+
+                                <form
+                                    class="update-form"
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'update_identity_verification_status',
+                                        verification_id=record.id
+                                    ) }}"
+                                >
+
+                                    <select name="verification_status" required>
+
+                                        {% for status in [
+                                            "Pending",
+                                            "In Progress",
+                                            "Verified",
+                                            "Failed",
+                                            "Requires Review"
+                                        ] %}
+
+                                            <option
+                                                value="{{ status }}"
+                                                {% if record.verification_status == status %}
+                                                    selected
+                                                {% endif %}
+                                            >
+                                                {{ status }}
+                                            </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                    <input
+                                        type="text"
+                                        name="reviewer_comments"
+                                        maxlength="1000"
+                                        placeholder="Reviewer comments"
+                                        value="{{ record.reviewer_comments or '' }}"
+                                    >
+
+                                    <button type="submit">
+                                        Update
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <p class="empty">
+            No identity verification records found.
+        </p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{{ url_for('identity_verification') }}" class="button">
+        Add Identity Verification
+    </a>
+
+    <a href="/" class="button">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

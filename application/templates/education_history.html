@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Education Verification History</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #243b55;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #243b55;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f4f6f9;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 9px 14px;
+            background-color: #243b55;
+            color: white;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        .button:hover {
+            background-color: #365a7c;
+        }
+
+        .actions {
+            margin-top: 20px;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Education Verification History</h1>
+
+    {% if records %}
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Record ID</th>
+                    <th>Candidate</th>
+                    <th>Institution</th>
+                    <th>Qualification</th>
+                    <th>Field of Study</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in records %}
+
+                    <tr>
+
+                        <td>{{ record["id"] }}</td>
+
+                        <td>{{ record["full_name"] }}</td>
+
+                        <td>{{ record["institution_name"] }}</td>
+
+                        <td>{{ record["qualification"] }}</td>
+
+                        <td>{{ record["field_of_study"] }}</td>
+
+                        <td>{{ record["education_start_date"] }}</td>
+
+                        <td>{{ record["education_end_date"] }}</td>
+
+                        <td class="status">
+                            {{ record["verification_status"] }}
+                        </td>
+
+                        <td>
+                            <a
+                                href="/education-review/{{ record['id'] }}"
+                                class="button"
+                            >
+                                View Details
+                            </a>
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    {% else %}
+
+        <p>No education verification records found.</p>
+
+    {% endif %}
+
+    <div class="actions">
+
+        <a href="/" class="button">
+            Back to Dashboard
+        </a>
+
+        <a href="/education-verification" class="button">
+            Add Education Record
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

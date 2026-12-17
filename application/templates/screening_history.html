@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Screening History</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 30px;
+            color: #333;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #243b55;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #243b55;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f4f6f9;
+        }
+
+        .percentage {
+            font-weight: bold;
+            color: #216b38;
+        }
+
+        .button {
+            display: inline-block;
+            background-color: #243b55;
+            color: white;
+            padding: 8px 12px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .button:hover {
+            background-color: #365878;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Resume Screening History</h1>
+
+    <p>View all previously completed resume screenings.</p>
+
+    {% if screenings %}
+
+        <table>
+
+            <tr>
+                <th>Record ID</th>
+                <th>Candidate Name</th>
+                <th>Resume Filename</th>
+                <th>Job Role</th>
+                <th>Match Percentage</th>
+                <th>Screening Date</th>
+                <th>Report</th>
+            </tr>
+
+            {% for screening in screenings %}
+
+                <tr>
+
+                    <td>{{ screening.id }}</td>
+
+                    <td>{{ screening.full_name }}</td>
+
+                    <td>{{ screening.original_filename }}</td>
+
+                    <td>{{ screening.job_role }}</td>
+
+                    <td class="percentage">
+                        {{ screening.match_percentage }}%
+                    </td>
+
+                    <td>{{ screening.created_at }}</td>
+
+                    <td>
+                        <a
+                            href="{{ url_for('screening_report', screening_id=screening.id) }}"
+                            class="button"
+                        >
+                            View Report
+                        </a>
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+        </table>
+
+    {% else %}
+
+        <p>No screening records found.</p>
+
+    {% endif %}
+
+    <br><br>
+
+    <a href="{{ url_for('home') }}">Back to Dashboard</a>
+
+</div>
+
+</body>
+
+</html>

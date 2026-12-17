@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BGVerify - BGV & CV Screening Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1, h2 {
+            color: #243b55;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .dashboard-header p {
+            margin-top: 5px;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-info p {
+            margin: 5px 0;
+        }
+
+        .logout-button {
+            display: inline-block;
+            background-color: #dc3545;
+            color: white;
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 8px;
+        }
+
+        .logout-button:hover {
+            background-color: #b02a37;
+        }
+
+        .card {
+            background-color: white;
+            padding: 22px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .button {
+            display: inline-block;
+            background-color: #243b55;
+            color: white;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 10px;
+            margin-right: 8px;
+        }
+
+        .button:hover {
+            background-color: #365a7c;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #243b55;
+        }
+
+        .stat-card p {
+            margin: 0 0 10px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .stat-number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #243b55;
+        }
+
+        .pending {
+            border-left-color: #e0a800;
+        }
+
+        .completed {
+            border-left-color: #218838;
+        }
+
+        .failed {
+            border-left-color: #dc3545;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #243b55;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f4f6f9;
+        }
+
+        .count {
+            font-size: 30px;
+            font-weight: bold;
+            color: #216b38;
+        }
+
+        @media (max-width: 700px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            body {
+                margin: 15px;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-header {
+                align-items: flex-start;
+            }
+
+            .user-info {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="dashboard-header">
+
+        <div>
+            <h1>BGVerify</h1>
+            <p>Candidate Management and Background Verification Dashboard</p>
+        </div>
+
+        <div class="user-info">
+            <p>Welcome, <strong>{{ session.get('user_name', 'User') }}</strong></p>
+            <p>Role: {{ session.get('user_role', 'HR') }}</p>
+
+            <a href="{{ url_for('logout') }}" class="logout-button">
+                Logout
+            </a>
+        </div>
+
+    </div>
+
+
+    <h2>Dashboard Overview</h2>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <p>Total Candidates</p>
+            <div class="stat-number">{{ stats.total_candidates }}</div>
+        </div>
+
+        <div class="stat-card">
+            <p>Total CV Screenings</p>
+            <div class="stat-number">{{ stats.total_screenings }}</div>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Verifications</p>
+            <div class="stat-number">{{ stats.total_verifications }}</div>
+        </div>
+
+        <div class="stat-card pending">
+            <p>Pending Verifications</p>
+            <div class="stat-number">{{ stats.pending_verifications }}</div>
+        </div>
+
+        <div class="stat-card completed">
+            <p>Completed Verifications</p>
+            <div class="stat-number">{{ stats.completed_verifications }}</div>
+        </div>
+
+        <div class="stat-card failed">
+            <p>Failed Verifications</p>
+            <div class="stat-number">{{ stats.failed_verifications }}</div>
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Candidate Management</h2>
+
+        <p>Register and manage candidate information.</p>
+
+        <a href="{{ url_for('register_candidate') }}" class="button">
+            Register New Candidate
+        </a>
+
+        <p>Total Registered Candidates:</p>
+
+        <div class="count">
+            {{ candidates|length }}
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>CV Screening</h2>
+
+        <p>
+            Upload candidate resumes, extract technical skills,
+            and compare them against job requirements.
+        </p>
+
+        <a href="{{ url_for('upload_resume') }}" class="button">
+            Upload Resume
+        </a>
+
+        <a href="{{ url_for('screening_history') }}" class="button">
+            View Screening History
+        </a>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Employment Verification</h2>
+
+        <p>
+            Manage candidate employment records and track
+            employment verification progress.
+        </p>
+
+        <a href="{{ url_for('employment_verification') }}" class="button">
+            Add Employment Record
+        </a>
+
+        <a href="{{ url_for('employment_history') }}" class="button">
+            View Employment History
+        </a>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Education Verification</h2>
+
+        <p>
+            Record candidate education details, upload supporting
+            documents, and track verification progress.
+        </p>
+
+        <a href="{{ url_for('education_verification') }}" class="button">
+            Add Education Record
+        </a>
+
+        <a href="{{ url_for('education_history') }}" class="button">
+            View Education History
+        </a>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Identity Verification</h2>
+
+        <p>
+            Record candidate identity document details and
+            manage identity verification status.
+        </p>
+
+        <a href="{{ url_for('identity_verification') }}" class="button">
+            Add Identity Record
+        </a>
+
+        <a href="{{ url_for('identity_history') }}" class="button">
+            View Identity History
+        </a>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Address Verification</h2>
+
+        <p>
+            Record candidate current or permanent address details
+            and manage address verification status.
+        </p>
+
+        <a href="{{ url_for('address_verification') }}" class="button">
+            Add Address Record
+        </a>
+
+        <a href="{{ url_for('address_history') }}" class="button">
+            View Address History
+        </a>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Background Verification Modules</h2>
+
+        <ul>
+            <li>Employment Verification</li>
+            <li>Education Verification</li>
+            <li>Identity Verification</li>
+            <li>Address Verification</li>
+        </ul>
+
+        <p>
+            All four modules currently support record management
+            and status tracking. Entering information or changing
+            a status does not independently verify its authenticity.
+        </p>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Registered Candidates</h2>
+
+        {% if candidates %}
+
+            <table>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Job Role</th>
+                    <th>Experience</th>
+                    <th>Details</th>
+                </tr>
+
+                {% for candidate in candidates %}
+
+                    <tr>
+                        <td>{{ candidate.id }}</td>
+                        <td>{{ candidate.full_name }}</td>
+                        <td>{{ candidate.email }}</td>
+                        <td>{{ candidate.job_role }}</td>
+                        <td>{{ candidate.experience }} years</td>
+
+                        <td>
+                            <a href="{{ url_for('candidate_details', candidate_id=candidate.id) }}">
+                                View Details
+                            </a>
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </table>
+
+        {% else %}
+
+            <p>No candidates registered yet.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

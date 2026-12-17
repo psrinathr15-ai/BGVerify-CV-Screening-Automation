@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Address Verification History - BGVerify</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            padding: 25px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #17365d;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1500px;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+        }
+
+        th {
+            background: #17365d;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        th:nth-child(1), td:nth-child(1) {
+            width: 55px;
+        }
+
+        th:nth-child(2), td:nth-child(2) {
+            width: 130px;
+        }
+
+        th:nth-child(3), td:nth-child(3) {
+            width: 180px;
+        }
+
+        th:nth-child(4), td:nth-child(4) {
+            width: 110px;
+        }
+
+        th:nth-child(5), td:nth-child(5),
+        th:nth-child(6), td:nth-child(6) {
+            width: 140px;
+        }
+
+        th:nth-child(7), td:nth-child(7),
+        th:nth-child(8), td:nth-child(8) {
+            width: 100px;
+        }
+
+        th:nth-child(9), td:nth-child(9) {
+            width: 100px;
+        }
+
+        th:nth-child(10), td:nth-child(10) {
+            width: 90px;
+        }
+
+        th:nth-child(11), td:nth-child(11) {
+            width: 120px;
+        }
+
+        th:nth-child(12), td:nth-child(12) {
+            width: 200px;
+        }
+
+        th:nth-child(13), td:nth-child(13) {
+            width: 160px;
+        }
+
+        th:nth-child(14), td:nth-child(14) {
+            width: 240px;
+        }
+
+        .review-form {
+            width: 100%;
+        }
+
+        .review-form select,
+        .review-form textarea {
+            display: block;
+            width: 100%;
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+        }
+
+        .review-form textarea {
+            min-height: 75px;
+            resize: vertical;
+        }
+
+        button {
+            background: #008c95;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #006d75;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 25px;
+            background: #17365d;
+            color: white;
+            padding: 11px 18px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .back-button:hover {
+            background: #254d78;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Address Verification History</h1>
+
+    <p>View address verification records and update their review status.</p>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Candidate Name</th>
+                    <th>Email</th>
+                    <th>Address Type</th>
+                    <th>Address Line 1</th>
+                    <th>Address Line 2</th>
+                    <th>City</th>
+                    <th>State</th>
+                    <th>Postal Code</th>
+                    <th>Country</th>
+                    <th>Status</th>
+                    <th>Reviewer Comments</th>
+                    <th>Created At</th>
+                    <th>Update Review</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in records %}
+
+                <tr>
+                    <td>{{ record.id }}</td>
+                    <td>{{ record.full_name }}</td>
+                    <td>{{ record.email }}</td>
+                    <td>{{ record.address_type }}</td>
+                    <td>{{ record.address_line1 }}</td>
+                    <td>{{ record.address_line2 or '-' }}</td>
+                    <td>{{ record.city }}</td>
+                    <td>{{ record.state }}</td>
+                    <td>{{ record.postal_code }}</td>
+                    <td>{{ record.country }}</td>
+
+                    <td>
+                        {{ record.verification_status }}
+                    </td>
+
+                    <td>
+                        {{ record.reviewer_comments or 'No comments yet' }}
+                    </td>
+
+                    <td>
+                        {{ record.created_at }}
+                    </td>
+
+                    <td>
+
+                        <form
+                            class="review-form"
+                            method="POST"
+                            action="{{ url_for('update_address_verification_status', verification_id=record.id) }}"
+                        >
+
+                            <select name="verification_status" required>
+
+                                <option value="Pending"
+                                    {% if record.verification_status == 'Pending' %}selected{% endif %}>
+                                    Pending
+                                </option>
+
+                                <option value="In Progress"
+                                    {% if record.verification_status == 'In Progress' %}selected{% endif %}>
+                                    In Progress
+                                </option>
+
+                                <option value="Verified"
+                                    {% if record.verification_status == 'Verified' %}selected{% endif %}>
+                                    Verified
+                                </option>
+
+                                <option value="Failed"
+                                    {% if record.verification_status == 'Failed' %}selected{% endif %}>
+                                    Failed
+                                </option>
+
+                                <option value="Requires Review"
+                                    {% if record.verification_status == 'Requires Review' %}selected{% endif %}>
+                                    Requires Review
+                                </option>
+
+                            </select>
+
+                            <textarea
+                                name="reviewer_comments"
+                                placeholder="Enter reviewer comments..."
+                            >{{ record.reviewer_comments or '' }}</textarea>
+
+                            <button type="submit">Update</button>
+
+                        </form>
+
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="14" class="empty-message">
+                        No address verification records found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <a href="{{ url_for('home') }}" class="back-button">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

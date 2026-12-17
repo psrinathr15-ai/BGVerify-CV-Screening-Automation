@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identity Verification | BGVerify</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+        }
+
+        h1 {
+            color: #243b55;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            margin-top: 7px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button, .button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 11px 18px;
+            background-color: #243b55;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button:hover, .button:hover {
+            background-color: #365a7c;
+        }
+
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+
+        .notice {
+            background-color: #fff8e1;
+            padding: 12px;
+            border-left: 4px solid #e0a800;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Identity Verification</h1>
+
+    <p>Enter the candidate's identity document details.</p>
+
+    <div class="notice">
+        Use dummy information only. Only the last four characters
+        of the document number are collected. This form does not
+        independently verify document authenticity.
+    </div>
+
+    {% if success %}
+        <p class="success">{{ success }}</p>
+    {% endif %}
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+
+        <label for="candidate_id">Select Candidate</label>
+
+        <select name="candidate_id" id="candidate_id" required>
+            <option value="">Select Candidate</option>
+
+            {% for candidate in candidates %}
+                <option value="{{ candidate.id }}">
+                    {{ candidate.full_name }} - {{ candidate.email }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="document_type">Identity Document Type</label>
+
+        <select name="document_type" id="document_type" required>
+            <option value="">Select Document Type</option>
+            <option value="Aadhaar Card">Aadhaar Card</option>
+            <option value="PAN Card">PAN Card</option>
+            <option value="Passport">Passport</option>
+            <option value="Driving Licence">Driving Licence</option>
+            <option value="Voter ID">Voter ID</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label for="document_last_four">
+            Last Four Characters of Document Number
+        </label>
+
+        <input
+            type="text"
+            id="document_last_four"
+            name="document_last_four"
+            minlength="4"
+            maxlength="4"
+            pattern="[A-Za-z0-9]{4}"
+            placeholder="Example: 1234"
+            required
+        >
+
+        <label for="name_on_document">
+            Name as Printed on Document
+        </label>
+
+        <input
+            type="text"
+            id="name_on_document"
+            name="name_on_document"
+            maxlength="100"
+            placeholder="Enter name shown on document"
+            required
+        >
+
+        <button type="submit">Save Identity Details</button>
+
+    </form>
+
+    <br>
+
+    <a href="/" class="button">Back to Dashboard</a>
+
+    <a href="{{ url_for('identity_history') }}" class="button">
+        View Identity History
+    </a>
+
+</div>
+
+</body>
+</html>

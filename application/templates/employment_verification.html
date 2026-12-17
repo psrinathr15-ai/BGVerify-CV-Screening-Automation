@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Employment Verification</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 30px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+        }
+
+        h1 {
+            color: #243b55;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 95%;
+            padding: 10px;
+            margin-top: 8px;
+            margin-bottom: 18px;
+        }
+
+        button {
+            background-color: #243b55;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .success {
+            color: green;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Employment Verification</h1>
+
+    <p>Enter the candidate's previous employment information.</p>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if success %}
+        <p class="success">{{ success }}</p>
+    {% endif %}
+
+    <form method="POST">
+
+        <label>Select Candidate</label>
+
+        <select name="candidate_id" required>
+
+            <option value="">-- Select Candidate --</option>
+
+            {% for candidate in candidates %}
+
+                <option value="{{ candidate.id }}">
+                    {{ candidate.full_name }} - {{ candidate.email }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <label>Previous Company Name</label>
+
+        <input
+            type="text"
+            name="company_name"
+            placeholder="Enter company name"
+            maxlength="150"
+            required
+        >
+
+
+        <label>Previous Job Title</label>
+
+        <input
+            type="text"
+            name="job_title"
+            placeholder="Enter job title"
+            maxlength="100"
+            required
+        >
+
+
+        <label>Employment Start Date</label>
+
+        <input
+            type="date"
+            name="employment_start_date"
+            min="1950-01-01"
+            max="2026-12-15"
+            required
+        >
+
+
+        <label>Employment End Date</label>
+
+        <input
+            type="date"
+            name="employment_end_date"
+            min="1950-01-01"
+            max="2026-12-15"
+        >
+
+        <p>Leave the end date empty if the candidate currently works there.</p>
+
+
+        <button type="submit">
+            Save Employment Details
+        </button>
+
+    </form>
+
+    <br>
+
+    <a href="/">Back to Dashboard</a>
+
+</div>
+
+</body>
+
+</html>

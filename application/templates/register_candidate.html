@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Candidate Registration</title>
+</head>
+
+<body>
+
+    <h1>Candidate Registration</h1>
+
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+    {% if success %}
+        <p style="color: green;">{{ success }}</p>
+    {% endif %}
+
+    <form method="POST" action="/register">
+
+        <label>Full Name:</label><br>
+        <input
+            type="text"
+            name="full_name"
+            placeholder="Enter full name"
+            maxlength="100"
+            required
+        >
+
+        <br><br>
+
+        <label>Email Address:</label><br>
+        <input
+            type="email"
+            name="email"
+            placeholder="Enter email address"
+            required
+        >
+
+        <br><br>
+
+        <label>Phone Number:</label><br>
+        <input
+            type="tel"
+            name="phone"
+            placeholder="Enter phone number"
+            maxlength="20"
+            required
+        >
+
+        <br><br>
+
+        <label>Job Role:</label><br>
+        <input
+            type="text"
+            name="job_role"
+            placeholder="Enter job role"
+            maxlength="100"
+            required
+        >
+
+        <br><br>
+
+        <label>Years of Experience:</label><br>
+        <input
+            type="number"
+            name="experience"
+            min="0"
+            max="50"
+            required
+        >
+
+        <br><br>
+
+        <button type="submit">
+            Register Candidate
+        </button>
+
+    </form>
+
+    <br>
+
+    <a href="/">Back to Dashboard</a>
+
+</body>
+
+</html>

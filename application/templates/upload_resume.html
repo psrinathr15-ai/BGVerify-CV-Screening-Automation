@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CV Screening System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 30px;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            max-width: 850px;
+            border-radius: 8px;
+        }
+
+        h1, h2 {
+            color: #243b55;
+        }
+
+        input, select, button, textarea {
+            margin-top: 12px;
+            padding: 10px;
+        }
+
+        select, input[type="file"] {
+            width: 95%;
+        }
+
+        textarea {
+            width: 95%;
+            min-height: 90px;
+        }
+
+        button {
+            background-color: #243b55;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .skill-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .skill {
+            background-color: #e1f0e5;
+            color: #216b38;
+            padding: 8px 14px;
+            border-radius: 5px;
+        }
+
+        .missing {
+            background-color: #fde8e8;
+            color: #a12626;
+            padding: 8px 14px;
+            border-radius: 5px;
+        }
+
+        .result-card {
+            background-color: #f4f6f9;
+            padding: 20px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        .percentage {
+            font-size: 30px;
+            font-weight: bold;
+            color: #216b38;
+        }
+
+        .extracted-text {
+            background-color: #f4f6f9;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>CV Screening System</h1>
+
+    <p>Upload resumes and compare candidate skills against job requirements.</p>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if success %}
+        <p class="success">{{ success }}</p>
+    {% endif %}
+
+
+    <form
+        method="POST"
+        action="{{ url_for('upload_resume') }}"
+        enctype="multipart/form-data"
+    >
+
+        <!-- Candidate Selection -->
+
+        <div class="section">
+
+            <h2>1. Select Registered Candidate</h2>
+
+            {% if candidates %}
+
+                <select name="candidate_id" required>
+
+                    <option value="">-- Select Candidate --</option>
+
+                    {% for candidate in candidates %}
+
+                        <option
+                            value="{{ candidate.id }}"
+                            {% if selected_candidate_id is defined and selected_candidate_id == candidate.id %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ candidate.full_name }} - {{ candidate.email }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            {% else %}
+
+                <p class="error">
+                    No candidates registered. Please register a candidate first.
+                </p>
+
+                <a href="{{ url_for('register_candidate') }}">
+                    Register Candidate
+                </a>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- Resume Upload -->
+
+        <div class="section">
+
+            <h2>2. Upload Candidate Resume</h2>
+
+            <input
+                type="file"
+                name="resume"
+                accept=".pdf,.docx"
+                required
+            >
+
+        </div>
+
+
+        <!-- Job Requirements -->
+
+        <div class="section">
+
+            <h2>3. Enter Job Requirements</h2>
+
+            <label>Required Technical Skills:</label>
+
+            <br>
+
+            <textarea
+                name="required_skills"
+                placeholder="Example: Python, Playwright, Pytest, Selenium, SQL, API Testing"
+            >{% if required_skills %}{{ required_skills|join(', ') }}{% endif %}</textarea>
+
+            <p>Enter skills separated by commas.</p>
+
+        </div>
+
+
+        <button type="submit">
+            Upload and Analyze Resume
+        </button>
+
+    </form>
+
+
+    <!-- Screening Results -->
+
+    {% if match_results is defined %}
+
+        <hr>
+
+        <h2>4. Screening Results</h2>
+
+        <div class="result-card">
+
+            <p>
+                Screening Record ID:
+                <strong>{{ screening_id }}</strong>
+            </p>
+
+            <p>
+                Total Skills Detected:
+                <strong>{{ detected_skills|length }}</strong>
+            </p>
+
+            <p>
+                Required Skills:
+                <strong>{{ match_results.total_required }}</strong>
+            </p>
+
+            <p>
+                Matched Skills:
+                <strong>{{ match_results.total_matched }}</strong>
+            </p>
+
+            <p>
+                Missing Skills:
+                <strong>{{ match_results.missing_skills|length }}</strong>
+            </p>
+
+            <p>Skill Match Percentage:</p>
+
+            <div class="percentage">
+                {{ match_results.match_percentage }}%
+            </div>
+
+        </div>
+
+
+        <h2>Detected Candidate Skills</h2>
+
+        <div class="skill-list">
+
+            {% for skill in detected_skills %}
+
+                <span class="skill">{{ skill }}</span>
+
+            {% endfor %}
+
+        </div>
+
+
+        <h2>Matched Skills</h2>
+
+        <div class="skill-list">
+
+            {% for skill in match_results.matched_skills %}
+
+                <span class="skill">{{ skill }}</span>
+
+            {% endfor %}
+
+        </div>
+
+
+        <h2>Missing Skills</h2>
+
+        {% if match_results.missing_skills %}
+
+            <div class="skill-list">
+
+                {% for skill in match_results.missing_skills %}
+
+                    <span class="missing">{{ skill }}</span>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p>All required skills were detected.</p>
+
+        {% endif %}
+
+
+        <h2>Extracted Resume Text</h2>
+
+        <div class="extracted-text">{{ extracted_text }}</div>
+
+        <p>
+            <strong>Note:</strong>
+            Skill matching is based on keyword detection.
+            It does not independently verify candidate proficiency.
+        </p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="/">Back to Dashboard</a>
+
+</div>
+
+</body>
+
+</html>

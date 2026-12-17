@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Address Verification - BGVerify</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background-color: #f4f7fb;
+            color: #263445;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 0 auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #17365d;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #667085;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccd4df;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        .required {
+            color: red;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 13px;
+            border: none;
+            border-radius: 5px;
+            background-color: #087e8b;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #066773;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            color: #17365d;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .notice {
+            margin-top: 20px;
+            padding: 12px;
+            background: #fff8e6;
+            border-left: 4px solid #e5a000;
+            color: #755400;
+            font-size: 13px;
+        }
+
+        .success {
+            padding: 12px;
+            margin-bottom: 15px;
+            background: #e6f7ec;
+            color: #216b38;
+            border-radius: 5px;
+        }
+
+        .error {
+            padding: 12px;
+            margin-bottom: 15px;
+            background: #fdeaea;
+            color: #b42318;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Address Verification</h1>
+
+    <p class="subtitle">
+        Enter the candidate's address details for verification.
+    </p>
+
+    {% if success %}
+        <div class="success">
+            {{ success }}
+        </div>
+    {% endif %}
+
+    {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('address_verification') }}">
+
+        <label for="candidate_id">
+            Select Candidate <span class="required">*</span>
+        </label>
+
+        <select id="candidate_id" name="candidate_id" required>
+            <option value="">-- Select Candidate --</option>
+
+            {% for candidate in candidates %}
+                <option value="{{ candidate.id }}">
+                    {{ candidate.full_name }} - {{ candidate.email }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+
+        <label for="address_type">
+            Address Type <span class="required">*</span>
+        </label>
+
+        <select id="address_type" name="address_type" required>
+            <option value="">-- Select Address Type --</option>
+            <option value="Current">Current Address</option>
+            <option value="Permanent">Permanent Address</option>
+        </select>
+
+
+        <label for="address_line1">
+            Address Line 1 <span class="required">*</span>
+        </label>
+
+        <input
+            type="text"
+            id="address_line1"
+            name="address_line1"
+            maxlength="200"
+            required
+        >
+
+
+        <label for="address_line2">
+            Address Line 2
+        </label>
+
+        <input
+            type="text"
+            id="address_line2"
+            name="address_line2"
+            maxlength="200"
+        >
+
+
+        <label for="city">
+            City <span class="required">*</span>
+        </label>
+
+        <input
+            type="text"
+            id="city"
+            name="city"
+            maxlength="100"
+            required
+        >
+
+
+        <label for="state">
+            State <span class="required">*</span>
+        </label>
+
+        <input
+            type="text"
+            id="state"
+            name="state"
+            maxlength="100"
+            required
+        >
+
+
+        <label for="postal_code">
+            Postal Code <span class="required">*</span>
+        </label>
+
+        <input
+            type="text"
+            id="postal_code"
+            name="postal_code"
+            maxlength="20"
+            required
+        >
+
+
+        <label for="country">
+            Country <span class="required">*</span>
+        </label>
+
+        <input
+            type="text"
+            id="country"
+            name="country"
+            maxlength="100"
+            required
+        >
+
+
+        <button type="submit">
+            Submit Address Details
+        </button>
+
+    </form>
+
+
+    <div class="notice">
+        Note: Submitting an address records it for the verification
+        workflow. It does not independently confirm the candidate's
+        residence.
+    </div>
+
+
+    <a href="{{ url_for('home') }}" class="back-link">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

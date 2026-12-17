@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environment
+venv/
+.venv/
+
+# Secrets
+.env
+
+# Local database
+application/bgv_database.db
+
+# Uploaded documents
+application/uploads/*
+!application/uploads/.gitkeep
+
+# Test artifacts
+test-results/
+playwright-report/

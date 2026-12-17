@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Education Verification Review</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        h1, h2 {
+            color: #243b55;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 16px;
+            margin-bottom: 22px;
+            border: 1px solid #c3e6cb;
+            border-radius: 6px;
+        }
+
+        .detail {
+            margin: 14px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail strong {
+            display: inline-block;
+            width: 190px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            margin-top: 7px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 18px;
+            padding: 12px 20px;
+            background: #243b55;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #141e30;
+        }
+
+        .document {
+            padding: 15px;
+            margin: 12px 0;
+            background: #f4f6f9;
+            border-radius: 6px;
+        }
+
+        .document a {
+            color: #1769aa;
+            text-decoration: none;
+        }
+
+        .document a:hover {
+            text-decoration: underline;
+        }
+
+        .note {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .navigation a {
+            display: inline-block;
+            margin-right: 15px;
+            color: #1769aa;
+            text-decoration: none;
+        }
+
+        .empty {
+            color: #777;
+            padding: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Education Verification Review</h1>
+
+    <!-- Upload Success Message -->
+    {% if upload_success %}
+        <div class="success-message">
+            <strong>Upload Successful!</strong>
+            {{ upload_count }} document(s) uploaded successfully.
+        </div>
+    {% endif %}
+
+
+    <!-- Education Details -->
+    <div class="card">
+
+        <h2>Candidate Education Details</h2>
+
+        <div class="detail">
+            <strong>Record ID:</strong>
+            {{ record['id'] }}
+        </div>
+
+        <div class="detail">
+            <strong>Candidate Name:</strong>
+            {{ record['full_name'] }}
+        </div>
+
+        <div class="detail">
+            <strong>Email:</strong>
+            {{ record['email'] }}
+        </div>
+
+        <div class="detail">
+            <strong>Institution:</strong>
+            {{ record['institution_name'] }}
+        </div>
+
+        <div class="detail">
+            <strong>Qualification:</strong>
+            {{ record['qualification'] }}
+        </div>
+
+        <div class="detail">
+            <strong>Field of Study:</strong>
+            {{ record['field_of_study'] }}
+        </div>
+
+        <div class="detail">
+            <strong>Start Date:</strong>
+            {{ record['education_start_date'] }}
+        </div>
+
+        <div class="detail">
+            <strong>End Date:</strong>
+            {{ record['education_end_date'] }}
+        </div>
+
+        <div class="detail">
+            <strong>Current Status:</strong>
+            {{ record['verification_status'] }}
+        </div>
+
+    </div>
+
+
+    <!-- Upload Education Documents -->
+    <div class="card">
+
+        <h2>Upload Education Documents</h2>
+
+        <p class="note">
+            Upload degree certificates, marksheets or transcripts.
+            PDF and DOCX files are accepted.
+        </p>
+
+        <form
+            action="{{ url_for('upload_education_documents', verification_id=record['id']) }}"
+            method="POST"
+            enctype="multipart/form-data"
+        >
+
+            <label for="document_type">Document Type</label>
+
+            <select
+                name="document_type"
+                id="document_type"
+                required
+            >
+                <option value="">Select Document Type</option>
+
+                {% for document_type in document_types %}
+                    <option value="{{ document_type }}">
+                        {{ document_type }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+
+            <label for="documents">Select Documents</label>
+
+            <input
+                type="file"
+                name="documents"
+                id="documents"
+                accept=".pdf,.docx"
+                multiple
+                required
+            >
+
+            <p class="note">
+                Maximum total upload size: 5 MB per request.
+            </p>
+
+            <button type="submit">
+                Upload Documents
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- Uploaded Documents -->
+    <div class="card">
+
+        <h2>Uploaded Education Documents</h2>
+
+        {% if documents %}
+
+            {% for document in documents %}
+
+                <div class="document">
+
+                    <p>
+                        <strong>Document Type:</strong>
+                        {{ document['document_type'] }}
+                    </p>
+
+                    <p>
+                        <strong>File Name:</strong>
+                        {{ document['original_filename'] }}
+                    </p>
+
+                    <p>
+                        <strong>Uploaded At:</strong>
+                        {{ document['uploaded_at'] }}
+                    </p>
+
+                    <a
+                        href="{{ url_for('view_education_document', document_id=document['id']) }}"
+                        target="_blank"
+                    >
+                        View Document
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="empty">
+                No education documents have been uploaded yet.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- Reviewer Status -->
+    <div class="card">
+
+        <h2>Reviewer Verification</h2>
+
+        <form
+            action="{{ url_for('update_education_verification_status', verification_id=record['id']) }}"
+            method="POST"
+        >
+
+            <label for="verification_status">
+                Verification Status
+            </label>
+
+            <select
+                name="verification_status"
+                id="verification_status"
+                required
+            >
+
+                {% for status in verification_statuses %}
+
+                    <option
+                        value="{{ status }}"
+                        {% if record['verification_status'] == status %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ status }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+
+            <label for="reviewer_comments">
+                Reviewer Comments
+            </label>
+
+            <textarea
+                name="reviewer_comments"
+                id="reviewer_comments"
+                maxlength="1000"
+                placeholder="Enter verification findings and reviewer comments..."
+            >{{ record['reviewer_comments'] or '' }}</textarea>
+
+
+            <button type="submit">
+                Update Verification Status
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- Navigation -->
+    <div class="navigation">
+
+        <a href="{{ url_for('education_history') }}">
+            Back to Education History
+        </a>
+
+        <a href="{{ url_for('home') }}">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

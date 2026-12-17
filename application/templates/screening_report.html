@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Individual Screening Report</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+        }
+
+        h1, h2 {
+            color: #243b55;
+        }
+
+        .card {
+            background-color: #f4f6f9;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .percentage {
+            font-size: 32px;
+            font-weight: bold;
+            color: #216b38;
+        }
+
+        .skill-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .skill {
+            background-color: #e1f0e5;
+            color: #216b38;
+            padding: 8px 14px;
+            border-radius: 5px;
+        }
+
+        .missing {
+            background-color: #fde8e8;
+            color: #a12626;
+            padding: 8px 14px;
+            border-radius: 5px;
+        }
+
+        .extracted-text {
+            background-color: #f4f6f9;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .button {
+            display: inline-block;
+            background-color: #243b55;
+            color: white;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-right: 8px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Individual Screening Report</h1>
+
+    <div class="card">
+
+        <h2>Candidate Information</h2>
+
+        <p><strong>Screening Record ID:</strong> {{ report.id }}</p>
+
+        <p><strong>Candidate Name:</strong> {{ report.full_name }}</p>
+
+        <p><strong>Email:</strong> {{ report.email }}</p>
+
+        <p><strong>Job Role:</strong> {{ report.job_role }}</p>
+
+        <p><strong>Resume Filename:</strong> {{ report.original_filename }}</p>
+
+        <p><strong>Screening Date:</strong> {{ report.created_at }}</p>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Screening Summary</h2>
+
+        <p>
+            <strong>Total Detected Skills:</strong>
+            {{ report.detected_skills|length }}
+        </p>
+
+        <p>
+            <strong>Total Required Skills:</strong>
+            {{ report.required_skills|length }}
+        </p>
+
+        <p>
+            <strong>Matched Skills:</strong>
+            {{ report.matched_skills|length }}
+        </p>
+
+        <p>
+            <strong>Missing Skills:</strong>
+            {{ report.missing_skills|length }}
+        </p>
+
+        <p>Skill Match Percentage:</p>
+
+        <div class="percentage">
+            {{ report.match_percentage }}%
+        </div>
+
+    </div>
+
+
+    <h2>Detected Candidate Skills</h2>
+
+    <div class="skill-list">
+
+        {% for skill in report.detected_skills %}
+
+            <span class="skill">{{ skill }}</span>
+
+        {% else %}
+
+            <p>No skills detected.</p>
+
+        {% endfor %}
+
+    </div>
+
+
+    <h2>Required Job Skills</h2>
+
+    <div class="skill-list">
+
+        {% for skill in report.required_skills %}
+
+            <span class="skill">{{ skill }}</span>
+
+        {% else %}
+
+            <p>No required skills recorded.</p>
+
+        {% endfor %}
+
+    </div>
+
+
+    <h2>Matched Skills</h2>
+
+    <div class="skill-list">
+
+        {% for skill in report.matched_skills %}
+
+            <span class="skill">{{ skill }}</span>
+
+        {% else %}
+
+            <p>No matching skills found.</p>
+
+        {% endfor %}
+
+    </div>
+
+
+    <h2>Missing Skills</h2>
+
+    <div class="skill-list">
+
+        {% for skill in report.missing_skills %}
+
+            <span class="missing">{{ skill }}</span>
+
+        {% else %}
+
+            <p>All required skills were detected.</p>
+
+        {% endfor %}
+
+    </div>
+
+
+    <h2>Extracted Resume Text</h2>
+
+    <div class="extracted-text">{{ report.extracted_text }}</div>
+
+
+    <div class="card">
+
+        <strong>Important Note:</strong>
+
+        <p>
+            Skill matching is based on keyword detection.
+            It does not independently verify candidate proficiency,
+            employment history, or educational qualifications.
+        </p>
+
+    </div>
+
+
+    <br>
+
+    <a href="{{ url_for('screening_history') }}" class="button">
+        Back to Screening History
+    </a>
+
+    <a href="{{ url_for('home') }}" class="button">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+
+</html>
